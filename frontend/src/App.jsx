@@ -9,6 +9,7 @@ import InventoryPage from './pages/InventoryPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Unauthorized from './pages/Unauthorized';
+import ViewerPage from './pages/ViewerPage';
 
 function App() {
   const [user, setUser] = useState(null);
@@ -68,7 +69,7 @@ function App() {
         path="/viewer"
         element={
           <ProtectedRoute user={user} allowedRoles={['admin', 'manager', 'viewer']}>
-            <InventoryPage user={user} />
+            <ViewerPage />
           </ProtectedRoute>
         }
       />

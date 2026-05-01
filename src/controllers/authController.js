@@ -28,17 +28,20 @@ const sendAuthResponse = (res, statusCode, message, user, token) => {
 
    return res.status(statusCode).json({
       message,
-      user: {
-         id: user._id,
-         username: user.username,
-         role: user.role
-      }
+      user: serializeUser(user)
    });
 };
 
+const serializeUser = (user) => ({
+   id: user._id,
+   username: user.username,
+   role: user.role
+});
+
 const register = async (req,res) => {
  try {
-   const {username,password} = req.body;
+   const username = req.body.username?.trim();
+   const password = req.body.password;
 
    if(!username || !password){
       return res.status(400).json({message:'Username and password are required'});
@@ -68,7 +71,8 @@ const register = async (req,res) => {
 
 const login = async (req,res) => {
  try{
-   const {username,password} = req.body;
+   const username = req.body.username?.trim();
+   const password = req.body.password;
 
    if(!username || !password){
       return res.status(400).json({message:'Username and password required'});
@@ -101,7 +105,7 @@ const profile = async (req, res) => {
          return res.status(404).json({message:'User not found'});
       }
 
-      res.json({user});
+      res.json({ user: serializeUser(user) });
    } catch(error) {
       res.status(500).json({message:'Profile failed'});
    }

@@ -17,6 +17,7 @@ function AdminPage() {
 
       setUsers(usersRes.data.users);
       setCategories(categoriesRes.data.categories);
+      setError('');
       setMessage('');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not load admin data');
@@ -87,8 +88,9 @@ function AdminPage() {
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-teal-600"
                     value={category.assignedManager?._id || ''}
                     onChange={(e) => assignManager(category._id, e.target.value)}
+                    disabled={managers.length === 0}
                   >
-                    <option value="" disabled>Select manager</option>
+                    <option value="" disabled>{managers.length === 0 ? 'No managers available' : 'Select manager'}</option>
                     {managers.map((manager) => (
                       <option key={manager._id} value={manager._id}>
                         {manager.username}
@@ -102,57 +104,57 @@ function AdminPage() {
         </section>
 
         <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-slate-950">User Roles</h2>
-            <p className="mt-2 text-sm text-slate-600">Promote viewers to managers or demote managers back to viewers.</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-950">User Roles</h2>
+              <p className="mt-2 text-sm text-slate-600">Promote viewers to managers or demote managers back to viewers.</p>
+            </div>
           </div>
-        </div>
 
-        {!message && (
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="px-4 py-3 font-semibold text-slate-700">Username</th>
-                  <th className="px-4 py-3 font-semibold text-slate-700">Role</th>
-                  <th className="px-4 py-3 font-semibold text-slate-700">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {users.map((item) => (
-                  <tr key={item._id} className="border-b border-slate-100">
-                    <td className="px-4 py-3 font-medium text-slate-900">{item.username}</td>
-                    <td className="px-4 py-3 capitalize text-slate-700">{item.role}</td>
-                    <td className="px-4 py-3">
-                      {item.role === 'viewer' && (
-                        <button
-                          onClick={() => changeRole(item._id, 'manager')}
-                          className="rounded-md bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
-                        >
-                          Promote to Manager
-                        </button>
-                      )}
-
-                      {item.role === 'manager' && (
-                        <button
-                          onClick={() => changeRole(item._id, 'viewer')}
-                          className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-                        >
-                          Demote to Viewer
-                        </button>
-                      )}
-
-                      {item.role === 'admin' && (
-                        <span className="text-xs font-semibold text-slate-500">Admin cannot be changed here</span>
-                      )}
-                    </td>
+          {!message && (
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50">
+                    <th className="px-4 py-3 font-semibold text-slate-700">Username</th>
+                    <th className="px-4 py-3 font-semibold text-slate-700">Role</th>
+                    <th className="px-4 py-3 font-semibold text-slate-700">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {users.map((item) => (
+                    <tr key={item._id} className="border-b border-slate-100">
+                      <td className="px-4 py-3 font-medium text-slate-900">{item.username}</td>
+                      <td className="px-4 py-3 capitalize text-slate-700">{item.role}</td>
+                      <td className="px-4 py-3">
+                        {item.role === 'viewer' && (
+                          <button
+                            onClick={() => changeRole(item._id, 'manager')}
+                            className="rounded-md bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                          >
+                            Promote to Manager
+                          </button>
+                        )}
+
+                        {item.role === 'manager' && (
+                          <button
+                            onClick={() => changeRole(item._id, 'viewer')}
+                            className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                          >
+                            Demote to Viewer
+                          </button>
+                        )}
+
+                        {item.role === 'admin' && (
+                          <span className="text-xs font-semibold text-slate-500">Admin cannot be changed here</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </section>
     </PageShell>

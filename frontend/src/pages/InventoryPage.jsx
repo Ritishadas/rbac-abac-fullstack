@@ -10,19 +10,22 @@ function InventoryPage({ user }) {
   const [error, setError] = useState('');
   const [itemForm, setItemForm] = useState(emptyItemForm);
   const [editingItemId, setEditingItemId] = useState(null);
+  const userId = user?.id || user?._id;
 
   const managedCategory = useMemo(
-    () => categories.find((category) => category.assignedManager?._id === user?.id),
-    [categories, user?.id]
+    () => categories.find((category) => category.assignedManager?._id === userId),
+    [categories, userId]
   );
 
   const canManageItems = user?.role === 'admin' || user?.role === 'manager';
+  const managerReady = user?.role !== 'manager' || Boolean(managedCategory);
   const availableCategories = user?.role === 'manager' && managedCategory ? [managedCategory] : categories;
 
   const loadInventory = async () => {
     try {
       const res = await api.get('/items');
       setCategories(res.data.categories);
+      setError('');
       setMessage('');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not load inventory');
@@ -52,11 +55,22 @@ function InventoryPage({ user }) {
     event.preventDefault();
     setError('');
 
+    if (!itemForm.name.trim() || !itemForm.categoryId) {
+      setError('Item name and category are required');
+      return;
+    }
+
     try {
       if (editingItemId) {
-        await api.put(`/items/${editingItemId}`, itemForm);
+        await api.put(`/items/${editingItemId}`, {
+          ...itemForm,
+          name: itemForm.name.trim()
+        });
       } else {
-        await api.post('/items', itemForm);
+        await api.post('/items', {
+          ...itemForm,
+          name: itemForm.name.trim()
+        });
       }
 
       resetForm();
@@ -98,7 +112,7 @@ function InventoryPage({ user }) {
           </p>
         </div>
 
-        {canManageItems && (
+        {canManageItems && managerReady && (
           <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -151,13 +165,22 @@ function InventoryPage({ user }) {
           </section>
         )}
 
+        {user?.role === 'manager' && !managedCategory && (
+          <section className="rounded-lg border border-amber-200 bg-amber-50 p-6 shadow-sm">
+            <h2 className="text-xl font-bold text-amber-900">Manager assignment needed</h2>
+            <p className="mt-2 text-sm text-amber-800">
+              Your account is a manager, but no category is assigned to you yet. Ask an admin to assign you to Fruits, Flowers, or Vegetables before creating, editing, or deleting items.
+            </p>
+          </section>
+        )}
+
         {message && <p className="text-slate-600">{message}</p>}
         {error && <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
         <div className="grid gap-6 lg:grid-cols-3">
           {categories.map((category) => {
             const managerId = category.assignedManager?._id;
-            const canEditCategory = user?.role === 'admin' || (user?.role === 'manager' && managerId === user?.id);
+            const canEditCategory = user?.role === 'admin' || (user?.role === 'manager' && managerId === userId);
 
             return (
               <section key={category._id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
