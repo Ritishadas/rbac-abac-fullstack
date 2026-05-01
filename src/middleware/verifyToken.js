@@ -18,7 +18,10 @@ const getTokenFromCookie = (req) => {
 };
 
 const verifyToken = (req, res, next) => {
-    const token = getTokenFromCookie(req);
+    const bearerToken = req.headers.authorization?.startsWith('Bearer ')
+        ? req.headers.authorization.split(' ')[1]
+        : null;
+    const token = bearerToken || getTokenFromCookie(req);
 
     if (!token) {
         return res.status(401).json({ message: 'Please login first' });

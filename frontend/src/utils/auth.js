@@ -1,15 +1,15 @@
 export const roleLinks = {
   admin: [
-    { label: 'Admin Page', path: '/admin' },
-    { label: 'Manager Page', path: '/manager' },
-    { label: 'Viewer Page', path: '/viewer' }
+    { label: 'Admin Panel', path: '/admin' },
+    { label: 'Inventory', path: '/manager' },
+    { label: 'Viewer Mode', path: '/viewer' }
   ],
   manager: [
-    { label: 'Manager Page', path: '/manager' },
-    { label: 'Viewer Page', path: '/viewer' }
+    { label: 'Inventory', path: '/manager' },
+    { label: 'Viewer Mode', path: '/viewer' }
   ],
   viewer: [
-    { label: 'Viewer Page', path: '/viewer' }
+    { label: 'Inventory', path: '/viewer' }
   ]
 };
 

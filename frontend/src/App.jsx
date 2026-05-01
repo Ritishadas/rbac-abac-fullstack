@@ -5,9 +5,9 @@ import ProtectedRoute from './components/ProtectedRoute';
 import AdminPage from './pages/AdminPage';
 import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
+import InventoryPage from './pages/InventoryPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import RolePage from './pages/RolePage';
 import Unauthorized from './pages/Unauthorized';
 
 function App() {
@@ -60,7 +60,7 @@ function App() {
         path="/manager"
         element={
           <ProtectedRoute user={user} allowedRoles={['admin', 'manager']}>
-            <RolePage page="manager" />
+            <InventoryPage user={user} />
           </ProtectedRoute>
         }
       />
@@ -68,7 +68,7 @@ function App() {
         path="/viewer"
         element={
           <ProtectedRoute user={user} allowedRoles={['admin', 'manager', 'viewer']}>
-            <RolePage page="viewer" />
+            <InventoryPage user={user} />
           </ProtectedRoute>
         }
       />

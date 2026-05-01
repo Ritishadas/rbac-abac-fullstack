@@ -34,7 +34,7 @@ function Dashboard({ user, setUser }) {
         </div>
 
         <div className="mt-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Allowed pages</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Workspace</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {links.map((link) => (
               <Link
